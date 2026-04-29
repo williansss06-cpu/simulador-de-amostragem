@@ -1,149 +1,207 @@
-<?php
+<section class="simulador-card">
+    <h2>⚙️ Simulador de Conferência</h2>
+    <p>Informe a quantidade recebida e o perfil da conferência.</p>
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
+    <div class="simulador-grid">
+        <div>
+            <label>Unidades Recebidas</label>
+            <input type="number" id="unidadesRecebidas" placeholder="Ex: 800">
+        </div>
 
-/*
-|--------------------------------------------------------------------------
-| 🚀 FRETE PRO TMS - ROTAS WEB
-|--------------------------------------------------------------------------
-*/
+        <div>
+            <label>Tipo de Ajuste</label>
+            <select id="tipoAjuste">
+                <option value="0">Padrão</option>
+                <option value="0.5">Fornecedor novo / crítico (+50%)</option>
+                <option value="-0.3">Fornecedor confiável (-30%)</option>
+            </select>
+        </div>
 
-// ===============================
-// 🌐 ÁREA PÚBLICA
-// ===============================
-Route::redirect('/', '/login');
+        <button onclick="calcularConferencia()">Calcular Conferência</button>
+    </div>
 
-Route::view('/login', 'auth.login')->name('login');
-Route::view('/cadastro', 'auth.register')->name('register');
+    <div class="resultado-box" id="resultadoSimulador" style="display:none;">
+        <div>
+            <span>Amostra Base</span>
+            <strong id="amostraBase">0</strong>
+        </div>
+        <div>
+            <span>Amostra Final</span>
+            <strong id="amostraFinal">0</strong>
+        </div>
+        <div>
+            <span>Tempo Estimado</span>
+            <strong id="tempoEstimado">0 min</strong>
+        </div>
+        <div>
+            <span>Status</span>
+            <strong id="statusCapacidade">-</strong>
+        </div>
+    </div>
+</section>
 
-// ===============================
-// 🔐 LOGIN SIMPLES
-// ===============================
-Route::post('/login', function (Request $request) {
-
-    if ($request->email && $request->password) {
-        session(['user' => $request->email]);
-        return redirect('tms-enterprise');
+<style>
+    .simulador-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 24px;
+        font-family: Arial, sans-serif;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        max-width: 900px;
+        margin: 24px auto;
     }
 
-    return back()->with('erro', 'Preencha email e senha');
-});
-
-// ===============================
-// 🚪 LOGOUT
-// ===============================
-Route::post('/logout', function () {
-    session()->forget('user');
-    return redirect('/login');
-})->name('logout');
-
-// ===============================
-// 🚀 TMS (SEM MIDDLEWARE)
-// ===============================
-Route::get('/tms', function () {
-
-    if (!session('user')) {
-        return redirect('/login');
+    .simulador-card h2 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 24px;
     }
 
-    return view('pages.tms-enterprise');
-
-})->name('tms-enterprise');
-
-// ===============================
-// 🧠 ROTAS INTERNAS
-// ===============================
-Route::prefix('app')->group(function () {
-
-    Route::get('/dashboard', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.dashboard');
-    });
-
-    Route::get('/pedidos', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.pedidos');
-    });
-
-    Route::get('/central', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.central');
-    });
-
-    Route::get('/planejamento', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.planejamento');
-    });
-
-    Route::get('/rotas', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.rotas-planejadas');
-    });
-
-    Route::get('/transporte', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.transporte');
-    });
-
-    Route::get('/rotas-dia', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.rotas-dia');
-    });
-
-    Route::get('/orcamentos-recebidos', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.orcamentos-recebidos');
-    });
-
-    Route::get('/simulador-orcamento', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.simulador-orcamento');
-    });
-
-    Route::get('/parametros', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.parametros');
-    });
-
-    Route::get('/api-painel', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.api');
-    });
-
-    Route::get('/gerador-pedidos', function () {
-        if (!session('user')) return redirect('/login');
-        return view('pages.gerador-pedidos');
-    });
-
-});
-
-// ===============================
-// LEGADO
-// ===============================
-Route::view('/app', 'frete-backup');
-Route::view('/legacy', 'frete-backup');
-
-// ===============================
-// CONSOLIDADOR
-// ===============================
-Route::view('/admin', 'consolidador');
-Route::view('/consolidacao', 'consolidador');
-
-// ===============================
-// REDIRECTS
-// ===============================
-Route::redirect('/home', '/tms?mod=central');
-Route::redirect('/dashboard', '/tms?mod=dashboard');
-
-// ===============================
-// FALLBACK
-// ===============================
-Route::fallback(function () {
-
-    if (request()->expectsJson()) {
-        return response()->json(['error' => 'Rota não encontrada'], 404);
+    .simulador-card p {
+        margin: 6px 0 20px;
+        color: #64748b;
+        font-size: 14px;
     }
 
-    abort(404);
-});
+    .simulador-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        align-items: end;
+    }
+
+    label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+        outline: none;
+    }
+
+    input:focus, select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+        padding: 14px 18px;
+        border: none;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    .resultado-box {
+        margin-top: 22px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+    }
+
+    .resultado-box div {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    .resultado-box span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .resultado-box strong {
+        color: #0f172a;
+        font-size: 22px;
+    }
+
+    .ok {
+        color: #15803d !important;
+    }
+
+    .alerta {
+        color: #b45309 !important;
+    }
+
+    .critico {
+        color: #b91c1c !important;
+    }
+</style>
+
+<script>
+function calcularConferencia() {
+    const unidades = Number(document.getElementById('unidadesRecebidas').value);
+    const ajuste = Number(document.getElementById('tipoAjuste').value);
+
+    if (!unidades || unidades <= 0) {
+        alert('Informe uma quantidade válida.');
+        return;
+    }
+
+    let amostraBase = 0;
+    let tempo = 0;
+
+    if (unidades <= 20) {
+        amostraBase = unidades;
+        tempo = 5;
+    } else if (unidades <= 100) {
+        amostraBase = 10;
+        tempo = 10;
+    } else if (unidades <= 300) {
+        amostraBase = 20;
+        tempo = 15;
+    } else if (unidades <= 500) {
+        amostraBase = 30;
+        tempo = 20;
+    } else if (unidades <= 1000) {
+        amostraBase = 50;
+        tempo = 30;
+    } else if (unidades <= 3000) {
+        amostraBase = 80;
+        tempo = 45;
+    } else {
+        amostraBase = 100;
+        tempo = 60;
+    }
+
+    const amostraFinal = Math.ceil(amostraBase * (1 + ajuste));
+    const tempoFinal = Math.ceil(tempo * (1 + ajuste));
+
+    const status = document.getElementById('statusCapacidade');
+
+    if (tempoFinal <= 26) {
+        status.innerText = 'Dentro da capacidade';
+        status.className = 'ok';
+    } else if (tempoFinal <= 40) {
+        status.innerText = 'Atenção';
+        status.className = 'alerta';
+    } else {
+        status.innerText = 'Excede capacidade';
+        status.className = 'critico';
+    }
+
+    document.getElementById('amostraBase').innerText = amostraBase;
+    document.getElementById('amostraFinal').innerText = amostraFinal;
+    document.getElementById('tempoEstimado').innerText = tempoFinal + ' min';
+    document.getElementById('resultadoSimulador').style.display = 'grid';
+}
+</script>
