@@ -1,207 +1,162 @@
-<section class="simulador-card">
-    <h2>⚙️ Simulador de Conferência</h2>
-    <p>Informe a quantidade recebida e o perfil da conferência.</p>
-
-    <div class="simulador-grid">
-        <div>
-            <label>Unidades Recebidas</label>
-            <input type="number" id="unidadesRecebidas" placeholder="Ex: 800">
-        </div>
-
-        <div>
-            <label>Tipo de Ajuste</label>
-            <select id="tipoAjuste">
-                <option value="0">Padrão</option>
-                <option value="0.5">Fornecedor novo / crítico (+50%)</option>
-                <option value="-0.3">Fornecedor confiável (-30%)</option>
-            </select>
-        </div>
-
-        <button onclick="calcularConferencia()">Calcular Conferência</button>
-    </div>
-
-    <div class="resultado-box" id="resultadoSimulador" style="display:none;">
-        <div>
-            <span>Amostra Base</span>
-            <strong id="amostraBase">0</strong>
-        </div>
-        <div>
-            <span>Amostra Final</span>
-            <strong id="amostraFinal">0</strong>
-        </div>
-        <div>
-            <span>Tempo Estimado</span>
-            <strong id="tempoEstimado">0 min</strong>
-        </div>
-        <div>
-            <span>Status</span>
-            <strong id="statusCapacidade">-</strong>
-        </div>
-    </div>
-</section>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulador de Conferência</title>
 
 <style>
-    .simulador-card {
-        background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 18px;
-        padding: 24px;
-        font-family: Arial, sans-serif;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-        max-width: 900px;
-        margin: 24px auto;
+    body {
+        margin:0;
+        font-family: 'Inter', Arial;
+        background: #0f172a;
+        color: #e2e8f0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        height:100vh;
     }
 
-    .simulador-card h2 {
-        margin: 0;
-        color: #0f172a;
-        font-size: 24px;
+    .card {
+        background: #1e293b;
+        padding:30px;
+        border-radius:20px;
+        width:420px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.4);
     }
 
-    .simulador-card p {
-        margin: 6px 0 20px;
-        color: #64748b;
-        font-size: 14px;
+    h1 {
+        margin:0 0 10px;
+        font-size:22px;
     }
 
-    .simulador-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 14px;
-        align-items: end;
+    p {
+        margin:0 0 20px;
+        color:#94a3b8;
+        font-size:13px;
     }
 
     label {
-        display: block;
-        font-size: 13px;
-        font-weight: 700;
-        color: #334155;
-        margin-bottom: 6px;
+        font-size:12px;
+        color:#94a3b8;
+        display:block;
+        margin-bottom:6px;
     }
 
     input, select {
-        width: 100%;
-        padding: 13px 14px;
-        border-radius: 12px;
-        border: 1px solid #cbd5e1;
-        font-size: 14px;
-        outline: none;
-    }
-
-    input:focus, select:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        width:100%;
+        padding:12px;
+        border-radius:10px;
+        border:none;
+        margin-bottom:14px;
+        background:#0f172a;
+        color:#fff;
     }
 
     button {
-        padding: 14px 18px;
-        border: none;
-        border-radius: 12px;
-        background: #2563eb;
-        color: white;
-        font-weight: 800;
-        cursor: pointer;
-        transition: .2s;
+        width:100%;
+        padding:14px;
+        border:none;
+        border-radius:12px;
+        background:#22c55e;
+        color:#022c22;
+        font-weight:bold;
+        cursor:pointer;
+        transition:0.2s;
     }
 
     button:hover {
-        background: #1d4ed8;
+        background:#16a34a;
     }
 
-    .resultado-box {
-        margin-top: 22px;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 14px;
+    .result {
+        margin-top:20px;
+        background:#0f172a;
+        padding:16px;
+        border-radius:12px;
+        display:none;
     }
 
-    .resultado-box div {
-        background: #f8fafc;
-        border: 1px solid #e5e7eb;
-        border-radius: 16px;
-        padding: 18px;
+    .result div {
+        display:flex;
+        justify-content:space-between;
+        margin-bottom:8px;
     }
 
-    .resultado-box span {
-        display: block;
-        color: #64748b;
-        font-size: 13px;
-        margin-bottom: 6px;
-    }
-
-    .resultado-box strong {
-        color: #0f172a;
-        font-size: 22px;
-    }
-
-    .ok {
-        color: #15803d !important;
-    }
-
-    .alerta {
-        color: #b45309 !important;
-    }
-
-    .critico {
-        color: #b91c1c !important;
-    }
+    .ok { color:#22c55e; }
+    .warn { color:#f59e0b; }
+    .bad { color:#ef4444; }
 </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>📊 Simulador de Conferência</h1>
+    <p>Simulação rápida para operação de doca</p>
+
+    <label>Unidades Recebidas</label>
+    <input type="number" id="qtd" placeholder="Ex: 800">
+
+    <label>Ajuste</label>
+    <select id="ajuste">
+        <option value="0">Padrão</option>
+        <option value="0.5">+50% (crítico)</option>
+        <option value="-0.3">-30% (confiável)</option>
+    </select>
+
+    <button onclick="calc()">Calcular</button>
+
+    <div class="result" id="res">
+        <div><span>Amostra Base</span><strong id="base"></strong></div>
+        <div><span>Amostra Final</span><strong id="final"></strong></div>
+        <div><span>Tempo</span><strong id="tempo"></strong></div>
+        <div><span>Status</span><strong id="status"></strong></div>
+    </div>
+</div>
 
 <script>
-function calcularConferencia() {
-    const unidades = Number(document.getElementById('unidadesRecebidas').value);
-    const ajuste = Number(document.getElementById('tipoAjuste').value);
+function calc() {
+    const qtd = Number(document.getElementById('qtd').value);
+    const ajuste = Number(document.getElementById('ajuste').value);
 
-    if (!unidades || unidades <= 0) {
-        alert('Informe uma quantidade válida.');
+    if (!qtd) {
+        alert("Preenche a quantidade aí 😅");
         return;
     }
 
-    let amostraBase = 0;
-    let tempo = 0;
+    let base = 0, tempo = 0;
 
-    if (unidades <= 20) {
-        amostraBase = unidades;
-        tempo = 5;
-    } else if (unidades <= 100) {
-        amostraBase = 10;
-        tempo = 10;
-    } else if (unidades <= 300) {
-        amostraBase = 20;
-        tempo = 15;
-    } else if (unidades <= 500) {
-        amostraBase = 30;
-        tempo = 20;
-    } else if (unidades <= 1000) {
-        amostraBase = 50;
-        tempo = 30;
-    } else if (unidades <= 3000) {
-        amostraBase = 80;
-        tempo = 45;
-    } else {
-        amostraBase = 100;
-        tempo = 60;
-    }
+    if (qtd <= 20) { base = qtd; tempo = 5; }
+    else if (qtd <= 100) { base = 10; tempo = 10; }
+    else if (qtd <= 300) { base = 20; tempo = 15; }
+    else if (qtd <= 500) { base = 30; tempo = 20; }
+    else if (qtd <= 1000) { base = 50; tempo = 30; }
+    else if (qtd <= 3000) { base = 80; tempo = 45; }
+    else { base = 100; tempo = 60; }
 
-    const amostraFinal = Math.ceil(amostraBase * (1 + ajuste));
+    const final = Math.ceil(base * (1 + ajuste));
     const tempoFinal = Math.ceil(tempo * (1 + ajuste));
 
-    const status = document.getElementById('statusCapacidade');
+    let status = document.getElementById('status');
 
     if (tempoFinal <= 26) {
-        status.innerText = 'Dentro da capacidade';
-        status.className = 'ok';
+        status.innerText = "OK";
+        status.className = "ok";
     } else if (tempoFinal <= 40) {
-        status.innerText = 'Atenção';
-        status.className = 'alerta';
+        status.innerText = "Atenção";
+        status.className = "warn";
     } else {
-        status.innerText = 'Excede capacidade';
-        status.className = 'critico';
+        status.innerText = "Crítico";
+        status.className = "bad";
     }
 
-    document.getElementById('amostraBase').innerText = amostraBase;
-    document.getElementById('amostraFinal').innerText = amostraFinal;
-    document.getElementById('tempoEstimado').innerText = tempoFinal + ' min';
-    document.getElementById('resultadoSimulador').style.display = 'grid';
+    document.getElementById('base').innerText = base;
+    document.getElementById('final').innerText = final;
+    document.getElementById('tempo').innerText = tempoFinal + " min";
+
+    document.getElementById('res').style.display = "block";
 }
 </script>
+
+</body>
+</html>
